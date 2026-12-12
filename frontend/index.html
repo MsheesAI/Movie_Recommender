@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineFlix — Movie Recommender</title>
+  <meta
+    name="description"
+    content="Netflix-style movie recommendation interface powered by FastAPI, TF-IDF Hybrid Cosine Similarity, and MLflow."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-left">
+      <a href="#top" class="brand" id="brandLink" aria-label="CineFlix Home">
+        <span class="brand-text">CINEFLIX</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#top" class="nav-link active">Home</a>
+        <a href="#recommendationsSection" class="nav-link">Recommendations</a>
+        <a href="#topRatedSection" class="nav-link">Top Rated</a>
+        <a href="#genresSection" class="nav-link">Genres</a>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <form class="search-wrap" id="searchForm" role="search" autocomplete="off">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+          />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search movies..."
+          aria-label="Search movies"
+          aria-expanded="false"
+          aria-controls="searchDropdown"
+        />
+        <div class="search-dropdown" id="searchDropdown" role="listbox" hidden></div>
+      </form>
+
+      <div class="api-status" id="apiStatus" title="Checking FastAPI backend...">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-label" id="statusLabel">Connecting</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top">
+    <!-- Hero Billboard -->
+    <section class="hero" id="hero" aria-label="Featured Movie">
+      <div class="hero-backdrop" id="heroBackdrop"></div>
+      <div class="hero-vignette"></div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="badge badge-red">FEATURED</span>
+          <span class="hero-meta-inline" id="heroYear"></span>
+          <span class="hero-meta-inline rating-inline" id="heroRating"></span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">Loading catalog...</h1>
+        <div class="hero-genres" id="heroGenres"></div>
+        <p class="hero-overview" id="heroOverview">
+          Connecting to your FastAPI movie recommendation engine. Make sure the backend is running on port 8000.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="heroRecommendBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path fill="currentColor" d="M8 5v14l11-7z" />
+            </svg>
+            Get 10 Similar
+          </button>
+          <button type="button" class="btn btn-secondary" id="heroInfoBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+              />
+            </svg>
+            More Info
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Offline Banner -->
+    <div class="offline-banner" id="offlineBanner" hidden>
+      <div>
+        <strong>Backend not reachable</strong> at <code id="apiBaseText">http://127.0.0.1:8000</code>.
+        Start it with <code>uv run python main.py</code> and click retry.
+      </div>
+      <button type="button" class="btn btn-small" id="retryBtn">Retry</button>
+    </div>
+
+    <!-- Recommendations Row -->
+    <section class="content-section recommendations-section" id="recommendationsSection">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="recTitle">Because You Watched <span class="accent">The Dark Knight</span></h2>
+          <p class="section-subtitle" id="recMeta">Powered by Hybrid TF-IDF Cosine Similarity</p>
+        </div>
+        <div class="rec-controls">
+          <label class="control-item">
+            <span>Genre</span>
+            <select id="recGenreFilter" aria-label="Filter recommendations by genre">
+              <option value="">All Genres</option>
+            </select>
+          </label>
+          <label class="control-item">
+            <span>Quality Boost: <strong id="ratingWeightValue">0%</strong></span>
+            <input
+              id="ratingWeightSlider"
+              type="range"
+              min="0"
+              max="0.30"
+              step="0.05"
+              value="0"
+              aria-label="Weighted rating boost"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="rec-grid" id="recGrid" aria-live="polite"></div>
+    </section>
+
+    <!-- Genre Discovery Strip -->
+    <section class="content-section" id="genresSection">
+      <div class="section-header">
+        <h2 class="section-title">Browse by Genre</h2>
+      </div>
+      <div class="genre-chips" id="genreChips"></div>
+    </section>
+
+    <!-- Top Rated Row -->
+    <section class="content-section" id="topRatedSection">
+      <div class="section-header">
+        <h2 class="section-title" id="topRatedTitle">Top Rated on CineFlix</h2>
+        <div class="row-arrows">
+          <button type="button" class="arrow-btn" data-target="topRatedRow" data-dir="-1" aria-label="Scroll left">&#8249;</button>
+          <button type="button" class="arrow-btn" data-target="topRatedRow" data-dir="1" aria-label="Scroll right">&#8250;</button>
+        </div>
+      </div>
+      <div class="movie-row" id="topRatedRow"></div>
+    </section>
+
+    <!-- Curated Rows -->
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Action &amp; Adrenaline</h2>
+        <div class="row-arrows">
+          <button type="button" class="arrow-btn" data-target="actionRow" data-dir="-1" aria-label="Scroll left">&#8249;</button>
+          <button type="button" class="arrow-btn" data-target="actionRow" data-dir="1" aria-label="Scroll right">&#8250;</button>
+        </div>
+      </div>
+      <div class="movie-row" id="actionRow"></div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Sci-Fi &amp; Mind-Benders</h2>
+        <div class="row-arrows">
+          <button type="button" class="arrow-btn" data-target="scifiRow" data-dir="-1" aria-label="Scroll left">&#8249;</button>
+          <button type="button" class="arrow-btn" data-target="scifiRow" data-dir="1" aria-label="Scroll right">&#8250;</button>
+        </div>
+      </div>
+      <div class="movie-row" id="scifiRow"></div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Critically Acclaimed Drama</h2>
+        <div class="row-arrows">
+          <button type="button" class="arrow-btn" data-target="dramaRow" data-dir="-1" aria-label="Scroll left">&#8249;</button>
+          <button type="button" class="arrow-btn" data-target="dramaRow" data-dir="1" aria-label="Scroll right">&#8250;</button>
+        </div>
+      </div>
+      <div class="movie-row" id="dramaRow"></div>
+    </section>
+  </main>
+
+  <!-- Native Movie Detail Dialog -->
+  <dialog class="movie-dialog" id="movieDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-inner">
+      <button type="button" class="dialog-close" id="dialogCloseBtn" aria-label="Close modal">&times;</button>
+      <div class="dialog-hero" id="dialogHero">
+        <div class="dialog-hero-overlay"></div>
+        <div class="dialog-hero-content">
+          <h2 id="dialogTitle"></h2>
+          <div class="dialog-meta" id="dialogMeta"></div>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-overview" id="dialogOverview"></p>
+        <div class="dialog-details">
+          <div><span class="detail-label">Director:</span> <span id="dialogDirector"></span></div>
+          <div><span class="detail-label">Genres:</span> <span id="dialogGenres"></span></div>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-primary" id="dialogRecommendBtn">
+            Find 10 Similar Movies
+          </button>
+          <button type="button" class="btn btn-secondary" id="dialogCancelBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>
+      <strong>CineFlix</strong> — Movie Recommendation Engine · FastAPI + Hybrid TF-IDF + MLflow
+    </p>
+    <p class="footer-sub" id="footerStats">Catalog: TMDB 5000</p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
