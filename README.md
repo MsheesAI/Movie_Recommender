@@ -8,6 +8,9 @@ Given a movie title, the engine recommends similar films using a **hybrid TF-IDF
 model over plot text, genres, keywords, top-billed cast, and directors.
 
 ---
+Screen shot:
+<img width="945" height="445" alt="Screenshot 2026-12-12 123104" src="https://github.com/user-attachments/assets/e48020e7-1d4c-49fa-94b7-8f7c57ce6e1e" />
+
 
 ## Table of Contents
 
