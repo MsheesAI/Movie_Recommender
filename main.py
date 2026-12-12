@@ -6,7 +6,6 @@ Run with:
 
 from __future__ import annotations
 
-import os
 import logging
 import time
 from collections import Counter
@@ -18,6 +17,7 @@ import mlflow
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from pipeline.complete_workflow import recommend_movie
@@ -246,31 +246,23 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "ALLOWED_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5500,http://127.0.0.1:5500,http://127.0.0.1:8000",
-    ).split(",")
-    if origin.strip()
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_ALLOWED_ORIGINS,
+    allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-@app.get("/")
-def root():
+@app.get("/api")
+def api_info():
     return {
         "service": "Movie Recommender API",
+        "frontend": "/",
         "docs": "/docs",
         "health": "/health",
         "endpoints": [
@@ -405,7 +397,12 @@ def list_mlflow_runs(limit: int = Query(10, ge=1, le=50)):
     return {"experiment": MLFLOW_EXPERIMENT, "runs": records}
 
 
+FRONTEND_DIR = ROOT_DIR / "frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)

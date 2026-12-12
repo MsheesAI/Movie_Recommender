@@ -19,6 +19,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
@@ -242,6 +246,49 @@ body {
   transition: background 0.5s ease;
 }
 
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  opacity: 0;
+  filter: blur(12px) brightness(0.45) saturate(1.2);
+  transform: scale(1.12);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.hero-photo.visible {
+  opacity: 1;
+}
+
+.hero-poster {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  height: clamp(240px, 56vh, 470px);
+  width: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  z-index: 2;
+  transform: translateY(-46%) rotate(1.5deg) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.5s ease;
+}
+
+.hero-poster.visible {
+  opacity: 1;
+  transform: translateY(-46%) rotate(1.5deg) scale(1);
+}
+
 .hero-vignette {
   position: absolute;
   inset: 0;
@@ -252,7 +299,7 @@ body {
 
 .hero-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   max-width: 680px;
 }
 
@@ -548,42 +595,329 @@ body {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  isolation: isolate;
+}
+
+.poster-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      -24deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 13px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .poster-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.72) 100%);
+  background:
+    radial-gradient(circle at 84% 16%, rgba(255, 255, 255, 0.16), transparent 44%),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.04) 0%,
+      rgba(0, 0, 0, 0.12) 40%,
+      rgba(0, 0, 0, 0.9) 100%
+    );
   pointer-events: none;
+  z-index: 2;
+}
+
+/* Real poster artwork (Wikipedia/Wikimedia) */
+.banner-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  opacity: 0;
+  filter: blur(12px) brightness(0.6) saturate(1.25);
+  transform: scale(1.22);
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.poster-art.has-photo .banner-photo {
+  opacity: 1;
+}
+
+.banner-poster {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  height: 90%;
+  width: auto;
+  max-width: 40%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  z-index: 3;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  background: #101010;
+  opacity: 0;
+  transform: translateY(-50%) rotate(2deg) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.35s ease;
+}
+
+.poster-art.has-poster .banner-poster {
+  opacity: 1;
+}
+
+.movie-card:hover .banner-poster,
+.movie-card:focus-visible .banner-poster {
+  transform: translateY(-50%) rotate(0deg) scale(1.03);
+}
+
+.poster-art.has-photo .banner-art,
+.poster-art.has-photo .banner-emblem,
+.poster-art.has-photo .banner-watermark {
+  opacity: 0;
+}
+
+.poster-art.has-photo .poster-bottom {
+  max-width: 56%;
+}
+
+/* Layered cinematic key-art behind each title */
+.banner-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.4s ease;
+}
+
+.banner-orb {
+  position: absolute;
+  left: var(--orb-x, 56%);
+  top: var(--orb-y, 12%);
+  width: 96%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--banner-accent, #e50914) 0%, transparent 60%);
+  opacity: 0.5;
+  filter: blur(2px);
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.movie-card:hover .banner-orb,
+.movie-card:focus-visible .banner-orb {
+  transform: translate(-50%, -50%) scale(1.1);
+  opacity: 0.62;
+}
+
+.banner-shard {
+  position: absolute;
+  top: -40%;
+  right: -12%;
+  width: 46%;
+  height: 180%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.09) 46%,
+    transparent 100%
+  );
+  transform: rotate(var(--shard-angle, 20deg));
+}
+
+.banner-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: var(--horizon-y, 52%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+  opacity: 0.55;
+}
+
+.banner-emblem {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 0.85rem;
+  width: 72px;
+  height: 72px;
+  transform: translateY(-62%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(
+    circle at 34% 28%,
+    rgba(255, 255, 255, 0.22),
+    rgba(0, 0, 0, 0.3) 70%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.05),
+    0 10px 24px rgba(0, 0, 0, 0.35),
+    inset 0 0 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+}
+
+.movie-card:hover .banner-emblem,
+.movie-card:focus-visible .banner-emblem {
+  transform: translateY(-62%) scale(1.06);
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.08),
+    0 14px 30px rgba(0, 0, 0, 0.45),
+    inset 0 0 20px rgba(0, 0, 0, 0.35);
+}
+
+.banner-emblem::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.banner-svg {
+  width: 42%;
+  height: 42%;
+  opacity: 0.92;
+  color: #fff;
+  pointer-events: none;
+}
+
+.banner-sweep {
+  position: absolute;
+  inset: -30% -70%;
+  z-index: 2;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 58%
+  );
+  transform: translateX(-55%) rotate(9deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.7s ease, opacity 0.35s ease;
+}
+
+.movie-card:hover .banner-sweep,
+.movie-card:focus-visible .banner-sweep {
+  opacity: 1;
+  transform: translateX(55%) rotate(9deg);
+}
+
+.banner-accent-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 5;
+  opacity: 0.9;
+}
+
+.banner-watermark {
+  position: absolute;
+  right: 0.15rem;
+  bottom: 0.35rem;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 5.4rem;
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.1);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+  transition: opacity 0.3s ease;
 }
 
 .poster-top {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.4rem;
+}
+
+.poster-bottom {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  max-width: 82%;
+}
+
+.poster-kicker {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.poster-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 0.38rem;
+  border-radius: 50%;
+  background: var(--banner-accent, #e50914);
+  box-shadow: 0 0 8px var(--banner-accent, #e50914);
+  vertical-align: middle;
 }
 
 .rank-tag {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.68);
   color: #fff;
   padding: 0.16rem 0.45rem;
   border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .match-tag {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--match);
-  background: rgba(0, 0, 0, 0.68);
+  background: rgba(0, 0, 0, 0.72);
   padding: 0.16rem 0.45rem;
   border-radius: 4px;
+  border: 1px solid rgba(70, 211, 105, 0.35);
 }
 
 .poster-title {
@@ -591,11 +925,25 @@ body {
   z-index: 2;
   margin: 0;
   font-family: "Bebas Neue", sans-serif;
-  font-size: 1.45rem;
+  font-size: 1.55rem;
   letter-spacing: 0.03em;
-  line-height: 1.02;
+  line-height: 1.0;
   color: #fff;
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+}
+
+.poster-title--long {
+  font-size: 1.26rem;
+}
+
+.poster-title--xlong {
+  font-size: 1.08rem;
+  letter-spacing: 0.02em;
 }
 
 .card-body {
@@ -737,17 +1085,66 @@ body {
   padding: 2rem 1.8rem 1.4rem;
   display: flex;
   align-items: flex-end;
+  overflow: hidden;
+  transition: padding-left 0.3s ease;
+}
+
+.dialog-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0;
+  filter: blur(10px) brightness(0.42) saturate(1.2);
+  transform: scale(1.15);
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.dialog-photo.visible {
+  opacity: 1;
 }
 
 .dialog-hero-overlay {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, #181818 100%);
+}
+
+.dialog-poster {
+  position: absolute;
+  z-index: 2;
+  left: 1.4rem;
+  top: 50%;
+  height: 78%;
+  width: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  transform: translateY(-50%) rotate(-1.5deg) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.4s ease;
+}
+
+.dialog-poster.visible {
+  opacity: 1;
+  transform: translateY(-50%) rotate(-1.5deg) scale(1);
+}
+
+.dialog-hero.has-poster {
+  padding-left: calc(1.8rem + 128px);
 }
 
 .dialog-hero-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
 }
 
 .dialog-hero-content h2 {
@@ -834,6 +1231,12 @@ body {
   box-shadow: var(--shadow);
 }
 
+@media (max-width: 1180px) {
+  .hero-poster {
+    display: none;
+  }
+}
+
 @media (max-width: 820px) {
   .nav-links {
     display: none;
@@ -852,6 +1255,21 @@ body {
     min-height: 62vh;
     padding-top: 5.5rem;
   }
+
+  .banner-emblem {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dialog-poster {
+    display: none;
+  }
+
+  .dialog-hero.has-poster {
+    padding-left: 1.8rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -862,7 +1280,14 @@ body {
   .movie-card,
   .btn,
   .navbar,
-  .skeleton {
+  .skeleton,
+  .banner-emblem,
+  .banner-orb,
+  .banner-sweep,
+  .hero-photo,
+  .hero-poster,
+  .dialog-photo,
+  .dialog-poster {
     transition: none;
     animation: none;
   }
