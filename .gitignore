@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MLflow local tracking artifacts (contains local file paths)
+mlflow.db
+mlflow.db-*
+mlruns/
+
+# Generated model / feature artifacts
+*.pkl
+*.joblib
+artifacts/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
