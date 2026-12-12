@@ -467,10 +467,14 @@ let dialogPosterToken = 0;
 
 function resetPosterArt(photo, poster) {
   if (photo) {
+    photo.onload = null;
+    photo.onerror = null;
     photo.classList.remove("visible");
     photo.removeAttribute("src");
   }
   if (poster) {
+    poster.onload = null;
+    poster.onerror = null;
     poster.classList.remove("visible");
     poster.removeAttribute("src");
   }
@@ -507,7 +511,6 @@ const posterObserver =
         { rootMargin: "360px 0px" }
       )
     : null;
-
 
 function showToast(message) {
   els.toast.textContent = message;
